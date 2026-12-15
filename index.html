@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My First Fish Tank Game</title>
+
+    <!-- Load Phaser 4 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/4.3.0/phaser.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            background: #06243b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+    </style>
+</head>
+
+<body>
+
+<script>
+
+// Our game settings
+const config = {
+    type: Phaser.AUTO,
+
+    width: 1024,
+    height: 768,
+
+    backgroundColor: '#087e99',
+
+    scale: {
+        mode: Phaser.Scale.FIT,
+        autoCenter: Phaser.Scale.CENTER_BOTH
+    },
+
+    scene: {
+        create: function () {
+
+            this.add.text(
+                512,
+                350,
+                'Hello, little fish!',
+                {
+                    fontSize: '48px',
+                    color: '#ffffff'
+                }
+            ).setOrigin(0.5);
+
+            this.add.text(
+                512,
+                420,
+                'Our aquarium adventure begins!',
+                {
+                    fontSize: '24px',
+                    color: '#b8f5f5'
+                }
+            ).setOrigin(0.5);
+
+        }
+    }
+};
+
+// Start our game!
+const game = new Phaser.Game(config);
+
+</script>
+
+</body>
+</html>
