@@ -2,9 +2,8 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>My First Fish Tank Game</title>
+    <title>My Little Aquarium</title>
 
-    <!-- Load Phaser 4 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/4.3.0/phaser.min.js"></script>
 
     <style>
@@ -23,14 +22,16 @@
 
 <script>
 
-// Our game settings
+// =====================================
+// 1. GAME SETTINGS
+// =====================================
+
 const config = {
     type: Phaser.AUTO,
-
     width: 1024,
     height: 768,
 
-    backgroundColor: '#087e99',
+    backgroundColor: '#063b60',
 
     scale: {
         mode: Phaser.Scale.FIT,
@@ -38,33 +39,485 @@ const config = {
     },
 
     scene: {
-        create: function () {
-
-            this.add.text(
-                512,
-                350,
-                'Hello, little fish!',
-                {
-                    fontSize: '48px',
-                    color: '#ffffff'
-                }
-            ).setOrigin(0.5);
-
-            this.add.text(
-                512,
-                420,
-                'Our aquarium adventure begins!',
-                {
-                    fontSize: '24px',
-                    color: '#b8f5f5'
-                }
-            ).setOrigin(0.5);
-
-        }
+        create: createGame,
+        update: updateGame
     }
 };
 
-// Start our game!
+
+// =====================================
+// 2. CREATE THE GAME
+// =====================================
+
+function createGame() {
+
+    // ---------------------------------
+    // DRAW THE AQUARIUM
+    // ---------------------------------
+
+    const graphics = this.add.graphics();
+
+    // Water
+    graphics.fillStyle(0x063b60);
+    graphics.fillRect(0, 0, 1024, 768);
+
+    // Lighter water
+    graphics.fillStyle(0x087e99, 0.5);
+    graphics.fillRect(0, 0, 1024, 300);
+
+    // Sunlight
+    graphics.fillStyle(0x7ee7e0, 0.08);
+
+    for (let i = 0; i < 6; i++) {
+        graphics.fillTriangle(
+            50 + i * 180, 0,
+            110 + i * 180, 0,
+            240 + i * 180, 620
+        );
+    }
+
+    // Sand
+    graphics.fillStyle(0xc5a66a);
+    graphics.fillRect(0, 715, 1024, 53);
+
+    graphics.fillStyle(0xe0c58b);
+    graphics.fillEllipse(150, 720, 300, 30);
+    graphics.fillEllipse(550, 720, 400, 25);
+    graphics.fillEllipse(900, 720, 300, 35);
+
+    // Plants
+    graphics.fillStyle(0x176e55);
+
+    for (let i = 0; i < 10; i++) {
+        let x = 35 + i * 105;
+
+        graphics.fillEllipse(
+            x, 680, 15, 110 + Math.random() * 70
+        );
+
+        graphics.fillEllipse(
+            x + 18, 680, 13, 80 + Math.random() * 70
+        );
+    }
+
+    graphics.fillStyle(0x38a878);
+
+    for (let i = 0; i < 8; i++) {
+        let x = 70 + i * 125;
+
+        graphics.fillEllipse(
+            x, 685, 12, 90 + Math.random() * 40
+        );
+    }
+
+    // Rocks
+    graphics.fillStyle(0x536b78);
+
+    for (let i = 0; i < 12; i++) {
+        graphics.fillEllipse(
+            25 + i * 88, 715, 45, 30
+        );
+    }
+
+    graphics.fillStyle(0x82949a, 0.7);
+
+    for (let i = 0; i < 8; i++) {
+        graphics.fillCircle(
+            50 + i * 125, 708, 7
+        );
+    }
+
+    // Decorative bubbles
+    graphics.lineStyle(2, 0xb4ecf5, 0.6);
+
+    for (let i = 0; i < 25; i++) {
+        let x = 30 + Math.random() * 960;
+        let y = 40 + Math.random() * 630;
+        let radius = 4 + Math.random() * 9;
+
+        graphics.strokeCircle(x, y, radius);
+    }
+
+    // IMPORTANT:
+    // We do NOT destroy the aquarium graphics!
+    // Otherwise, our background disappears.
+
+
+    // ---------------------------------
+    // 3. DRAW OUR FISH
+    // ---------------------------------
+
+    const fishGraphics = this.make.graphics({
+        x: 0,
+        y: 0,
+        add: false
+    });
+
+    // Tail
+    fishGraphics.fillStyle(0xf08a38);
+    fishGraphics.fillTriangle(
+        8, 32, 29, 13, 29, 51
+    );
+
+    // Upper fin
+    fishGraphics.fillStyle(0xe98235);
+    fishGraphics.fillTriangle(
+        35, 18, 48, 3, 59, 19
+    );
+
+    // Lower fin
+    fishGraphics.fillTriangle(
+        35, 44, 48, 60, 59, 43
+    );
+
+    // Body
+    fishGraphics.fillStyle(0xffb347);
+    fishGraphics.fillEllipse(
+        51, 32, 62, 39
+    );
+
+    // Side fin
+    fishGraphics.fillStyle(0xf08a38);
+    fishGraphics.fillTriangle(
+        42, 30, 58, 37, 42, 43
+    );
+
+    // Eye
+    fishGraphics.fillStyle(0xffffff);
+    fishGraphics.fillCircle(70, 26, 6);
+
+    fishGraphics.fillStyle(0x172b40);
+    fishGraphics.fillCircle(72, 26, 3);
+
+    // Mouth
+    fishGraphics.fillStyle(0x8e472a);
+    fishGraphics.fillCircle(82, 35, 2);
+
+    // Save the fish drawing
+    fishGraphics.generateTexture(
+        'littleFish', 100, 64
+    );
+
+    // This drawing board is no longer needed.
+    fishGraphics.destroy();
+    
+    // Create the predator fish drawing
+    let predatorGraphics = this.make.graphics({ add: false });
+
+    // Body
+    predatorGraphics.fillStyle(0xe85d75, 1);
+    predatorGraphics.fillEllipse(45, 30, 75, 42);
+
+    // Tail
+    predatorGraphics.fillStyle(0xc44569, 1);
+    predatorGraphics.fillTriangle(8, 30, -5, 15, -5, 45);
+
+    // Top fin
+    predatorGraphics.fillStyle(0xc44569, 1);
+    predatorGraphics.fillTriangle(35, 12, 50, 0, 60, 15);
+
+    // Eye
+    predatorGraphics.fillStyle(0xffffff, 1);
+    predatorGraphics.fillCircle(70, 25, 7);
+
+    predatorGraphics.fillStyle(0x222222, 1);
+    predatorGraphics.fillCircle(72, 25, 3);
+
+    // Create the predator texture
+    predatorGraphics.generateTexture('predatorFish', 90, 60);
+
+    // Remove the temporary drawing object
+    predatorGraphics.destroy();
+
+    // Create the fish
+    this.player = this.add.image(
+        512, 380, 'littleFish'
+    );
+
+    this.player.setScale(1.5);
+    this.player.setDepth(5);
+
+    // Create the predator
+    this.predator = this.add.image(800, 350, 'predatorFish');
+
+    this.predator.setScale(2);
+    this.predator.setDepth(5);
+
+    this.playerSpeed = 250;
+
+
+    // ---------------------------------
+    // 4. CREATE FOOD TEXTURE
+    // ---------------------------------
+
+    const foodGraphics = this.make.graphics({
+        x: 0,
+        y: 0,
+        add: false
+    });
+
+    // Golden pellet
+    foodGraphics.fillStyle(0xff69b4);
+    foodGraphics.fillCircle(12, 12, 10);
+
+    // Small shiny spot
+    foodGraphics.fillStyle(0xfff4b5);
+    foodGraphics.fillCircle(8, 7, 3);
+
+    // Save the food drawing
+    foodGraphics.generateTexture(
+        'fishFood', 24, 24
+    );
+
+    foodGraphics.destroy();
+
+
+    // ---------------------------------
+    // 5. CREATE KEYBOARD CONTROLS
+    // ---------------------------------
+
+    this.keys = this.input.keyboard.addKeys(
+        'W,A,S,D,UP,DOWN,LEFT,RIGHT'
+    );
+
+
+    // ---------------------------------
+    // 6. CREATE OUR SCORE
+    // ---------------------------------
+
+    this.score = 0;
+
+    this.scoreText = this.add.text(
+        25,
+        25,
+        'FOOD: 0',
+        {
+            fontSize: '28px',
+            fontStyle: 'bold',
+            color: '#fff3c4',
+            stroke: '#063b60',
+            strokeThickness: 5
+        }
+    );
+
+    this.scoreText.setDepth(10);
+
+
+    // ---------------------------------
+    // 7. CREATE A FOOD LIST
+    // ---------------------------------
+
+    this.foods = [];
+
+    // Start with 8 food pellets
+    for (let i = 0; i < 15; i++) {
+        spawnFood.call(this);
+    }
+
+
+    // ---------------------------------
+    // 8. GAME INSTRUCTIONS
+    // ---------------------------------
+
+    this.add.text(
+        512,
+        35,
+        'MY LITTLE AQUARIUM',
+        {
+            fontSize: '30px',
+            fontStyle: 'bold',
+            color: '#ffffff',
+            stroke: '#063b60',
+            strokeThickness: 5
+        }
+    ).setOrigin(0.5).setDepth(10);
+
+    this.add.text(
+        512,
+        75,
+        'Swim around and collect the golden food!',
+        {
+            fontSize: '18px',
+            color: '#b8f5f5'
+        }
+    ).setOrigin(0.5).setDepth(10);
+
+    // Predator swimming speed
+    this.predatorSpeed = 4;
+
+}
+
+
+// =====================================
+// 9. SPAWN FOOD
+// =====================================
+
+function spawnFood() {
+
+    // Choose a random position
+    let x = Phaser.Math.Between(50, 974);
+    let y = Phaser.Math.Between(140, 670);
+
+    // Create a food pellet
+    let food = this.add.image(
+        x, y, 'fishFood'
+    );
+
+    food.setScale(1.5);
+    food.setDepth(4);
+
+    // Add food to our list
+    this.foods.push(food);
+
+}
+
+
+// =====================================
+// 10. UPDATE THE GAME
+// =====================================
+
+function updateGame(time, delta) {
+
+    const dt = delta / 1000;
+
+
+    // ---------------------------------
+    // FISH MOVEMENT
+    // ---------------------------------
+
+    let moveX = 0;
+    let moveY = 0;
+
+    if (
+        this.keys.A.isDown ||
+        this.keys.LEFT.isDown
+    ) {
+        moveX -= 1;
+    }
+
+    if (
+        this.keys.D.isDown ||
+        this.keys.RIGHT.isDown
+    ) {
+        moveX += 1;
+    }
+
+    if (
+        this.keys.W.isDown ||
+        this.keys.UP.isDown
+    ) {
+        moveY -= 1;
+    }
+
+    if (
+        this.keys.S.isDown ||
+        this.keys.DOWN.isDown
+    ) {
+        moveY += 1;
+    }
+
+
+    // Normalize movement
+    if (moveX !== 0 || moveY !== 0) {
+
+        const length = Math.sqrt(
+            moveX * moveX + moveY * moveY
+        );
+
+        moveX /= length;
+        moveY /= length;
+
+        this.player.x +=
+            moveX * this.playerSpeed * dt;
+
+        this.player.y +=
+            moveY * this.playerSpeed * dt;
+
+    }
+
+
+    // Face movement direction
+    if (moveX < 0) {
+        this.player.setFlipX(true);
+    }
+
+    if (moveX > 0) {
+        this.player.setFlipX(false);
+    }
+
+
+    // Keep fish inside aquarium
+    this.player.x = Phaser.Math.Clamp(
+        this.player.x, 75, 949
+    );
+
+    this.player.y = Phaser.Math.Clamp(
+        this.player.y, 125, 665
+    );
+
+
+    // ---------------------------------
+    // 11. CHECK FOOD COLLECTION
+    // ---------------------------------
+
+    // Look at every food pellet
+    for (let i = this.foods.length - 1; i >= 0; i--) {
+
+        let food = this.foods[i];
+
+        // Calculate distance between fish and food
+        let distance = Phaser.Math.Distance.Between(
+            this.player.x,
+            this.player.y,
+            food.x,
+            food.y
+        );
+
+
+        // Is the fish close enough to eat it?
+        if (distance < 25) {
+
+            // Remove the food from the screen
+            food.destroy();
+
+            // Remove food from our list
+            this.foods.splice(i, 1);
+
+            // Increase score
+            this.score += 1;
+
+            // Update score display
+            this.scoreText.setText(
+                'FOOD: ' + this.score
+            );
+
+            // Create another food pellet
+            spawnFood.call(this);
+
+        }
+
+    }
+    // Move the predator
+    this.predator.x += this.predatorSpeed;
+
+    // Turn around when it reaches the aquarium edge
+    if (this.predator.x > 950) {
+        this.predatorSpeed = -2;
+    }
+
+    if (this.predator.x < 75) {
+        this.predatorSpeed = 4;
+    }
+
+    // Flip the predator when it changes direction
+    this.predator.setFlipX(this.predatorSpeed < 0);
+}
+
+
+// =====================================
+// 12. START OUR GAME
+// =====================================
+
 const game = new Phaser.Game(config);
 
 </script>
